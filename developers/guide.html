@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Developer guide to running, testing, and understanding the BragBoard application.">
+  <title>BragBoard | Developer Guide</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172a35;
+      --muted: #526570;
+      --paper: #f5f8f6;
+      --card: #ffffff;
+      --line: #dce7e1;
+      --brand: #146b5c;
+      --brand-dark: #0c5147;
+      --soft: #e8f4ef;
+      --code: #102a2a;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    a { color: var(--brand-dark); }
+    a:hover { color: var(--brand); }
+
+    .hero {
+      padding: 3.5rem max(1.25rem, calc((100% - 1120px) / 2));
+      background: linear-gradient(125deg, #123f3b, #176b5b 66%, #26836d);
+      color: #fff;
+    }
+
+    .hero-inner { max-width: 1120px; margin: 0 auto; }
+    .eyebrow { margin: 0 0 .5rem; color: #bce7d4; font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    h1 { max-width: 760px; margin: 0; font-size: clamp(2.2rem, 5vw, 3.7rem); line-height: 1.08; letter-spacing: -.04em; }
+    .hero p:last-child { max-width: 760px; margin: 1.1rem 0 0; color: #e4f4ed; font-size: 1.08rem; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 235px minmax(0, 1fr);
+      gap: 2rem;
+      max-width: 1120px;
+      margin: 2rem auto 4rem;
+      padding: 0 1.25rem;
+    }
+
+    nav {
+      position: sticky;
+      top: 1rem;
+      align-self: start;
+      padding: 1.15rem;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--card);
+    }
+
+    nav strong { display: block; margin-bottom: .65rem; }
+    nav ul { margin: 0; padding: 0; list-style: none; }
+    nav li + li { margin-top: .35rem; }
+    nav a { display: block; padding: .3rem .45rem; border-radius: 6px; font-size: .9rem; text-decoration: none; }
+    nav a:hover { background: var(--soft); }
+
+    main { min-width: 0; }
+    section {
+      margin-bottom: 1.2rem;
+      padding: clamp(1.2rem, 3vw, 2rem);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--card);
+      box-shadow: 0 6px 24px rgb(23 42 53 / 4%);
+      scroll-margin-top: 1rem;
+    }
+
+    h2 { margin: 0 0 .85rem; font-size: 1.55rem; line-height: 1.25; }
+    h3 { margin: 1.45rem 0 .45rem; font-size: 1.08rem; }
+    p { margin: .55rem 0; }
+    ul, ol { padding-left: 1.35rem; }
+    li + li { margin-top: .28rem; }
+    .muted { color: var(--muted); }
+    .callout { margin: 1rem 0; padding: .9rem 1rem; border-left: 4px solid var(--brand); border-radius: 0 8px 8px 0; background: var(--soft); }
+    .warning { border-left-color: #bf6d1e; background: #fff5e8; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .tile { padding: 1rem; border: 1px solid var(--line); border-radius: 10px; background: #fcfefd; }
+    .tile h3 { margin-top: 0; }
+
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    code { padding: .1rem .3rem; border-radius: 4px; background: #eef3f1; font-size: .91em; overflow-wrap: anywhere; }
+    pre { overflow-x: auto; margin: .8rem 0 1rem; padding: 1rem 1.1rem; border-radius: 10px; background: var(--code); color: #e8f7ef; font-size: .87rem; line-height: 1.55; }
+    pre code { padding: 0; background: transparent; color: inherit; }
+
+    table { width: 100%; margin: .8rem 0 1rem; border-collapse: collapse; }
+    th, td { padding: .65rem .7rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { background: #f1f7f4; font-size: .9rem; }
+    td code { white-space: nowrap; }
+
+    .tree { white-space: pre; }
+    footer { max-width: 1120px; margin: 0 auto; padding: 0 1.25rem 2rem; color: var(--muted); font-size: .9rem; }
+
+    @media (max-width: 780px) {
+      .layout { grid-template-columns: 1fr; }
+      nav { position: static; }
+      nav ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .15rem .5rem; }
+      .grid { grid-template-columns: 1fr; }
+      table { display: block; overflow-x: auto; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <p class="eyebrow">BragBoard · Developer documentation</p>
+      <h1>Run the app. Understand the layers.</h1>
+      <p>A practical guide to starting the React frontend and Spring Boot API, using the local database, running tests, and tracing a feature through the codebase.</p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav aria-label="Guide contents">
+      <strong>On this page</strong>
+      <ul>
+        <li><a href="#overview">Application overview</a></li>
+        <li><a href="#prerequisites">Prerequisites</a></li>
+        <li><a href="#run">Run locally</a></li>
+        <li><a href="#accounts">Demo accounts</a></li>
+        <li><a href="#structure">Code structure</a></li>
+        <li><a href="#request-flow">Request flow</a></li>
+        <li><a href="#api">API modules</a></li>
+        <li><a href="#database">Database</a></li>
+        <li><a href="#testing">Tests and coverage</a></li>
+        <li><a href="#configuration">Configuration</a></li>
+        <li><a href="#troubleshooting">Troubleshooting</a></li>
+        <li><a href="#assumptions">Behavior and assumptions</a></li>
+      </ul>
+    </nav>
+
+    <main>
+      <section id="overview">
+        <h2>Application overview</h2>
+        <p>BragBoard is a recognition wall. Employees can sign in or register, browse and search shout-outs, recognize colleagues, react and comment, and view team insights. A small QA center continues to provide its existing local testing documents.</p>
+        <div class="grid">
+          <div class="tile">
+            <h3>Frontend</h3>
+            <p>React 18, TypeScript, Vite, Tailwind CSS, and Lucide icons. The existing screens and styles live in <code>frontend/</code>.</p>
+          </div>
+          <div class="tile">
+            <h3>Backend</h3>
+            <p>Java 17, Spring Boot 3.4, Spring MVC, Spring Data JPA, Bean Validation, and Maven. The REST API lives in <code>backend/</code>.</p>
+          </div>
+        </div>
+        <p>The default database is a local H2 file, so the app does not require Docker, a database installation, API keys, or another service.</p>
+      </section>
+
+      <section id="prerequisites">
+        <h2>Prerequisites</h2>
+        <ul>
+          <li>Java 17 or newer. The Maven wrapper downloads/uses Maven 3.9.9.</li>
+          <li>Node.js 18 or newer and npm.</li>
+          <li>MySQL is only needed if deliberately selecting the optional MySQL profile.</li>
+        </ul>
+        <p>Verify the toolchain before starting:</p>
+        <pre><code>java -version
+node --version
+npm --version</code></pre>
+      </section>
+
+      <section id="run">
+        <h2>Run locally</h2>
+        <p>Run the backend and frontend in separate terminals. The frontend calls the API at <code>http://localhost:8080</code> by default.</p>
+        <h3>1. Start the backend</h3>
+        <pre><code>cd backend
+./mvnw spring-boot:run</code></pre>
+        <p>On Windows Command Prompt, use <code>mvnw.cmd spring-boot:run</code> from the <code>backend</code> directory.</p>
+        <h3>2. Start the frontend</h3>
+        <pre><code>cd frontend
+npm install
+npm run dev</code></pre>
+        <p>Open the Vite URL printed in the terminal, normally <code>http://localhost:5173</code>.</p>
+        <h3>Start both with a helper script</h3>
+        <ul>
+          <li>macOS/Linux: from the project root, run <code>./run.sh</code>.</li>
+          <li>Windows: from the project root, run <code>run.bat</code>.</li>
+        </ul>
+        <div class="callout">
+          <strong>Startup order:</strong> start the backend before signing in. The UI can load, but sign-in and data operations need the API to be available.
+        </div>
+      </section>
+
+      <section id="accounts">
+        <h2>Demo accounts</h2>
+        <table>
+          <thead><tr><th>Role</th><th>Email</th><th>Password</th></tr></thead>
+          <tbody>
+            <tr><td>Employee</td><td><code>maya.chen@bragboard.co</code></td><td><code>BragBoard123!</code></td></tr>
+            <tr><td>Admin</td><td><code>taylor.morgan@bragboard.co</code></td><td><code>BragBoard123!</code></td></tr>
+          </tbody>
+        </table>
+        <p>The backend seeds five sample profiles, shout-outs, reactions, and comments when the database is empty. The signup form also creates a new account and starts a session immediately.</p>
+        <div class="callout warning">
+          <strong>Development credentials only:</strong> these shared demo passwords and the local H2 console are for local testing, not production use.
+        </div>
+      </section>
+
+      <section id="structure">
+        <h2>Code structure</h2>
+        <pre class="tree"><code>project-root/
+|-- README.md
+|-- developers/
+|   `-- guide.html
+|-- run.sh
+|-- run.bat
+|-- frontend/
+|   |-- .env.example
+|   |-- package.json
+|   |-- src/
+|   |   |-- App.tsx
+|   |   |-- main.tsx
+|   |   |-- index.css
+|   |   `-- lib/
+|   |       |-- api.ts
+|   |       `-- qa.ts
+|   |-- tests/
+|   |-- testing/
+|   `-- vite.config.ts
+`-- backend/
+    |-- pom.xml
+    |-- mvnw
+    |-- src/main/java/com/bragboard/
+    |   |-- config/
+    |   |-- controller/
+    |   |-- dto/
+    |   |-- entity/
+    |   |-- exception/
+    |   |-- repository/
+    |   `-- service/
+    |-- src/main/resources/
+    |   |-- application.properties
+    |   |-- application-mysql.properties
+    |   `-- schema-mysql.sql
+    `-- src/test/java/com/bragboard/service/</code></pre>
+
+        <h3>Frontend areas</h3>
+        <ul>
+          <li><code>src/App.tsx</code> contains the application screens, view state, and event handlers. UI components remain in the frontend.</li>
+          <li><code>src/lib/api.ts</code> is the single API client: it adds the bearer token, translates API errors, and defines response types.</li>
+          <li><code>src/lib/qa.ts</code> supports existing local QA-center content and downloads.</li>
+          <li><code>tests/</code> holds frontend unit and browser tests; <code>testing/</code> holds the existing QA documents.</li>
+        </ul>
+
+        <h3>Backend layers</h3>
+        <table>
+          <thead><tr><th>Package</th><th>Responsibility</th></tr></thead>
+          <tbody>
+            <tr><td><code>controller</code></td><td>HTTP routes, request/response transport, and input validation triggers.</td></tr>
+            <tr><td><code>service</code></td><td>Business rules, authorization checks, calculations, and transaction workflows.</td></tr>
+            <tr><td><code>repository</code></td><td>Spring Data JPA queries and persistence access.</td></tr>
+            <tr><td><code>entity</code></td><td>JPA-mapped database records and their relationships.</td></tr>
+            <tr><td><code>dto</code></td><td>Validated request objects and API response shapes, separate from database entities.</td></tr>
+            <tr><td><code>exception</code></td><td>Consistent JSON error responses and HTTP status mapping.</td></tr>
+            <tr><td><code>config</code></td><td>CORS, password encoding, application setup, and demo data seeding.</td></tr>
+          </tbody>
+        </table>
+        <p>For example, shout-out requests enter through <code>ShoutoutController</code>, are checked and processed by <code>ShoutoutService</code> and <code>ShoutoutPolicy</code>, then stored with <code>ShoutoutRepository</code> as <code>Shoutout</code> entities.</p>
+      </section>
+
+      <section id="request-flow">
+        <h2>How a request moves through the app</h2>
+        <ol>
+          <li>A user action in <code>App.tsx</code> calls a method in <code>frontend/src/lib/api.ts</code>.</li>
+          <li>The API client sends JSON to <code>http://localhost:8080/api/...</code>, attaches the session bearer token when present, and parses validation/API errors.</li>
+          <li>A Spring controller validates the DTO and calls a service.</li>
+          <li>The service applies authorization and business rules and uses a repository to query or update JPA entities.</li>
+          <li>The controller returns a DTO; the frontend updates its existing view state and displays any returned error message.</li>
+        </ol>
+        <p>Authentication tokens are stored in browser localStorage under <code>bragboard.authToken</code>. The backend persists opaque sessions with a 12-hour expiry. Application content is stored in the database, not localStorage.</p>
+        <p>API validation errors are returned as JSON with HTTP status codes. The frontend API client exposes server errors and field messages so the UI can display them.</p>
+      </section>
+
+      <section id="api">
+        <h2>API modules</h2>
+        <p>All application routes are under <code>/api</code>. Registration and login issue bearer tokens; other protected routes require the token in the <code>Authorization</code> header.</p>
+        <table>
+          <thead><tr><th>Feature</th><th>Routes</th></tr></thead>
+          <tbody>
+            <tr><td>Authentication</td><td><code>POST /api/auth/register</code>, <code>POST /api/auth/login</code>, <code>POST /api/auth/logout</code>, <code>GET /api/auth/me</code></td></tr>
+            <tr><td>Profiles</td><td><code>GET /api/profiles</code>, <code>PUT /api/profiles/me</code></td></tr>
+            <tr><td>Workspace/feed</td><td><code>GET /api/workspace?department=&amp;search=</code>, <code>GET /api/shoutouts?department=&amp;search=</code>, <code>GET /api/shoutouts/{id}</code></td></tr>
+            <tr><td>Shout-outs</td><td><code>POST /api/shoutouts</code>, <code>PUT /api/shoutouts/{id}</code>, <code>DELETE /api/shoutouts/{id}</code></td></tr>
+            <tr><td>Reactions</td><td><code>POST /api/shoutouts/{id}/reactions</code>, <code>DELETE /api/shoutouts/{id}/reactions/{type}</code></td></tr>
+            <tr><td>Comments/replies</td><td><code>POST /api/shoutouts/{id}/comments</code>, <code>PUT /api/comments/{id}</code>, <code>DELETE /api/comments/{id}</code></td></tr>
+            <tr><td>Insights</td><td><code>GET /api/analytics</code>, <code>GET /api/analytics/export</code> (CSV)</td></tr>
+          </tbody>
+        </table>
+        <p>Interactive API documentation is available at <a href="http://localhost:8080/swagger-ui.html">http://localhost:8080/swagger-ui.html</a> after the backend starts.</p>
+      </section>
+
+      <section id="database">
+        <h2>Database and profiles</h2>
+        <h3>Default: H2 file database</h3>
+        <p>The app uses the H2 database at <code>jdbc:h2:file:./data/appdb</code>. When started from the <code>backend/</code> directory, the database files live in <code>backend/data/</code> and persist across restarts.</p>
+        <ul>
+          <li>H2 console: <a href="http://localhost:8080/h2-console">http://localhost:8080/h2-console</a></li>
+          <li>JDBC URL: <code>jdbc:h2:file:./data/appdb</code></li>
+          <li>Username: <code>sa</code>; password: blank</li>
+        </ul>
+        <p>Demo rows are inserted by <code>DemoDataInitializer</code> only when the profiles table is empty. Hibernate updates the schema in development.</p>
+        <h3>Optional: MySQL</h3>
+        <ol>
+          <li>Create a local MySQL database and apply <code>backend/src/main/resources/schema-mysql.sql</code>.</li>
+          <li>Set <code>MYSQL_URL</code>, <code>MYSQL_USER</code>, and <code>MYSQL_PASSWORD</code> for your local database.</li>
+          <li>From <code>backend/</code>, run:</li>
+        </ol>
+        <pre><code>./mvnw spring-boot:run -Dspring-boot.run.arguments=--spring.profiles.active=mysql</code></pre>
+        <p>The active profile is configured by <code>application-mysql.properties</code>. MySQL is optional; no MySQL server is needed for the default H2 setup.</p>
+        <div class="callout warning">
+          <strong>H2 console:</strong> it is a development convenience, not a production database administration interface. Do not expose it on an untrusted network.
+        </div>
+      </section>
+
+      <section id="testing">
+        <h2>Tests and coverage</h2>
+        <h3>Backend: JUnit 5 and JaCoCo</h3>
+        <pre><code>cd backend
+./mvnw clean test</code></pre>
+        <p>The JaCoCo HTML report is generated at <code>backend/target/site/jacoco/index.html</code>. Pure business rules and request constraints are tested directly with JUnit assertions; this testing setup does not use Mockito.</p>
+        <h3>Frontend checks</h3>
+        <pre><code>cd frontend
+npm run typecheck
+npm run lint
+npm test
+npm run test:coverage
+npm run build</code></pre>
+        <h3>Browser automation</h3>
+        <p>Start the backend first, then run the frontend Playwright suite:</p>
+        <pre><code>cd frontend
+npm run test:e2e</code></pre>
+        <p>Authenticated scenarios can use <code>BRAGBOARD_TEST_EMAIL</code> and <code>BRAGBOARD_TEST_PASSWORD</code> set to a demo account. Playwright writes reports and traces under <code>frontend/playwright-report/</code> and <code>frontend/test-results/</code>.</p>
+      </section>
+
+      <section id="jacoco-viva">
+        <h2>How to explain JaCoCo in viva</h2>
+        <p>JaCoCo instruments Java bytecode while JUnit runs, records which instructions executed, and writes an HTML report. Run <code>cd backend &amp;&amp; ./mvnw clean test</code> and open <code>backend/target/site/jacoco/index.html</code>.</p>
+        <h3>Coverage measures</h3>
+        <ul>
+          <li><strong>Instruction coverage:</strong> executed Java bytecode instructions divided by total measured instructions. It is the most fine-grained counter.</li>
+          <li><strong>Line coverage:</strong> source lines with at least one executed instruction divided by all executable source lines.</li>
+          <li><strong>Branch coverage:</strong> executed outcomes of conditional branches (for example true/false sides of an <code>if</code>) divided by all measured branch outcomes. A line can run while one branch remains untested.</li>
+          <li><strong>Method coverage:</strong> methods entered at least once divided by measured methods.</li>
+        </ul>
+        <h3>Report colors</h3>
+        <ul>
+          <li><strong>Green:</strong> all measured instructions on that line were executed.</li>
+          <li><strong>Yellow:</strong> some instructions or branches were executed, but not all.</li>
+          <li><strong>Red:</strong> no measured instruction on that line executed in the test run.</li>
+        </ul>
+        <h3>Current project results</h3>
+        <p>For the committed testing scope (Authentication / Registration &amp; Login and Recognition Wall / Shout-outs), the current backend run measured <strong>5.32% line coverage</strong>, <strong>20.51% branch coverage</strong>, <strong>4.91% instruction coverage</strong>, and <strong>3.19% method coverage</strong>. JaCoCo measured 16 production classes after excluding the application entry point, configuration, DTOs, and JPA entities. Request DTO validation is tested directly, but DTO classes are deliberately excluded from JaCoCo; the pure shout-out policy is the only measured application class executed by these unit tests.</p>
+        <table>
+          <thead><tr><th>Selected class</th><th>Line coverage</th><th>Branch coverage</th><th>Why anything remains uncovered</th></tr></thead>
+          <tbody>
+            <tr><td><code>AuthController</code></td><td>0 / 8 (0%)</td><td>No branches</td><td>Controller routes are not invoked by pure validation/policy unit tests.</td></tr>
+            <tr><td><code>AuthService</code></td><td>0 / 34 (0%)</td><td>0 / 14 (0%)</td><td>Persistence-backed authentication is not called by tests that intentionally avoid mocks and database setup.</td></tr>
+            <tr><td><code>ShoutoutController</code></td><td>0 / 18 (0%)</td><td>No branches</td><td>Controller routes are checked through browser/manual flows, not the isolated JUnit unit suite.</td></tr>
+            <tr><td><code>ShoutoutService</code></td><td>0 / 45 (0%)</td><td>0 / 26 (0%)</td><td>Persistence-backed service orchestration is not called by pure policy tests.</td></tr>
+            <tr><td><code>ShoutoutPolicy</code></td><td>15 / 15 (100%)</td><td>16 / 16 (100%)</td><td>All measured policy lines and branch outcomes are exercised by direct unit tests.</td></tr>
+          </tbody>
+        </table>
+        <h3>Uncovered source lines and branches</h3>
+        <p>These are JaCoCo source line numbers from the recorded run. “Branch line: missed outcomes” reports branches with at least one uncovered outcome; a dash means JaCoCo found no conditional branch at that location.</p>
+        <table>
+          <thead><tr><th>Class</th><th>Uncovered source lines</th><th>Uncovered branch locations</th><th>Reason</th></tr></thead>
+          <tbody>
+            <tr><td><code>AuthController</code></td><td>23–25, 30, 35, 41–42, 46</td><td>—</td><td>No controller methods are invoked by the pure JUnit unit tests.</td></tr>
+            <tr><td><code>AuthService</code></td><td>28–33, 37–43, 48–51, 53, 58–68, 73–77, 80, 84–86</td><td>37: 2; 50: 2; 58: 4; 64: 2; 73: 4</td><td>Registration/login service behavior, session lookups/expiry, logout, profile mapping, and session creation require persistence collaborators and are not directly tested.</td></tr>
+            <tr><td><code>ShoutoutController</code></td><td>38–43, 49–50, 56–57, 64, 70, 77–78, 84, 91, 98–99</td><td>—</td><td>Controller methods are not invoked by the pure JUnit unit tests.</td></tr>
+            <tr><td><code>ShoutoutService</code></td><td>31–38, 42–50, 55, 60–67, 72–81, 86–91, 95–96, 100–103</td><td>42: 2; 44: 4; 45: 2; 46: 2; 47: 4; 48: 2; 49: 2; 62: 2; 75: 2; 100: 4</td><td>Feed filtering, persistence, CRUD, and ownership orchestration are outside pure policy tests.</td></tr>
+            <tr><td><code>ShoutoutPolicy</code></td><td>None</td><td>None</td><td>Every measured line and branch is covered.</td></tr>
+            <tr><td><code>ResponseMapper</code></td><td>22–25, 28–29, 33–39, 44–46, 50–51</td><td>45: 2</td><td>Mapping database entities to API DTOs is not part of the pure policy/constraint tests.</td></tr>
+            <tr><td><code>ApiExceptionHandler</code></td><td>19–26, 31–33, 38, 43–45, 49–50</td><td>32: 2</td><td>Global HTTP exception handling is not invoked without controller/API integration tests.</td></tr>
+            <tr><td><code>ProfileController</code></td><td>22–25, 29–30, 36</td><td>—</td><td>Profile listing and self-update are outside the selected modules.</td></tr>
+            <tr><td><code>CommentController</code></td><td>25–28, 33, 40–41</td><td>—</td><td>Comment editing/deletion are outside the selected modules.</td></tr>
+            <tr><td><code>AnalyticsController</code></td><td>17–20, 24–25, 30–31</td><td>—</td><td>Insights and CSV export are outside the selected modules.</td></tr>
+            <tr><td><code>WorkspaceController</code></td><td>18–21, 27</td><td>—</td><td>Workspace aggregation endpoint is not in the focused controller suite.</td></tr>
+            <tr><td><code>AnalyticsService</code></td><td>29–60, 65–77, 81</td><td>46: 2; 49: 2; 59: 2</td><td>Insights calculations, ranking, department aggregation, and CSV export are outside the selected scope.</td></tr>
+            <tr><td><code>CommentService</code></td><td>21–25, 29–35, 38–39, 44–48, 53–57, 60–61, 63</td><td>31: 2; 34: 2; 60: 4</td><td>Comment/reply creation, edit/delete, and their ownership/parent-comment rules are outside the selected scope.</td></tr>
+            <tr><td><code>ReactionService</code></td><td>21–25, 29–31, 33–35, 37, 42–45</td><td>30: 2; 34: 2</td><td>Reaction creation/removal and duplicate/missing reaction rules are outside the selected scope.</td></tr>
+            <tr><td><code>ProfileService</code></td><td>16–19, 23–24, 29–30</td><td>—</td><td>Profile listing/update and duplicate-profile checks are outside the selected scope.</td></tr>
+            <tr><td><code>WorkspaceService</code></td><td>16–20, 24–26</td><td>—</td><td>Workspace aggregation is outside the focused tests.</td></tr>
+          </tbody>
+        </table>
+        <p>The request DTOs are excluded from JaCoCo, so direct Bean Validation tests do not increase the measured application coverage. The project-wide percentage is low because only the real <code>ShoutoutPolicy</code> business class runs in the JUnit suite; controllers, persistence-backed services, global exception handling, and other features remain uncovered. Business logic is not excluded.</p>
+        <div class="callout">
+          <strong>Viva point:</strong> coverage tells you which measured code ran, not whether its behavior was correct. 100% coverage does not prove the assertions are adequate, requirements are complete, test data is realistic, security is sound, or all input combinations are correct. Explain the tests and their limits alongside the percentage.
+        </div>
+      </section>
+
+      <section id="configuration">
+        <h2>Configuration reference</h2>
+        <table>
+          <thead><tr><th>Setting</th><th>Default</th><th>Purpose</th></tr></thead>
+          <tbody>
+            <tr><td><code>VITE_API_BASE_URL</code></td><td><code>http://localhost:8080</code></td><td>Frontend API origin. Copy <code>frontend/.env.example</code> to <code>frontend/.env.local</code> to override it.</td></tr>
+            <tr><td><code>app.cors.allowed-origin</code></td><td><code>http://localhost:5173</code></td><td>Primary frontend origin allowed by backend CORS. Local Vite/preview loopback origins are also configured.</td></tr>
+            <tr><td><code>MYSQL_URL</code></td><td>Profile-specific local default</td><td>JDBC URL when the optional MySQL profile is active.</td></tr>
+            <tr><td><code>MYSQL_USER</code>, <code>MYSQL_PASSWORD</code></td><td>Local defaults</td><td>Credentials for the optional MySQL database.</td></tr>
+          </tbody>
+        </table>
+        <p>Backend settings are in <code>backend/src/main/resources/application.properties</code> and <code>application-mysql.properties</code>. CORS is configured in <code>com.bragboard.config.CorsConfig</code>.</p>
+      </section>
+
+      <section id="troubleshooting">
+        <h2>Troubleshooting</h2>
+        <h3>Frontend says the API is unreachable</h3>
+        <ul>
+          <li>Confirm the Spring Boot process is running and listening on port <code>8080</code>.</li>
+          <li>Check <code>VITE_API_BASE_URL</code> if you changed the API address. Restart Vite after changing environment files.</li>
+          <li>For browser CORS errors, compare the frontend origin to the allowed origins in <code>CorsConfig</code>.</li>
+        </ul>
+        <h3>Port 8080 or 5173 is already in use</h3>
+        <p>Stop the other local process or configure a different server/Vite port and update the API URL/CORS configuration consistently.</p>
+        <h3>Login fails after switching databases</h3>
+        <p>Each database has its own profiles and sessions. The demo accounts are seeded into an empty database; existing H2 data is not copied into MySQL automatically.</p>
+        <h3>H2 console cannot connect</h3>
+        <p>Use the exact JDBC URL <code>jdbc:h2:file:./data/appdb</code>, username <code>sa</code>, and a blank password. The URL is relative to the backend process working directory, so launch the app from <code>backend/</code>.</p>
+      </section>
+
+      <section id="assumptions">
+        <h2>Behavior and assumptions</h2>
+        <ul>
+          <li>The previous hosted Supabase account and record data is not imported. The local database is seeded with demo records and new users can register.</li>
+          <li>Registration creates an authenticated session immediately because this project does not include an email delivery service.</li>
+          <li>The QA center's existing static documents and downloads remain local; recognition, comments, reactions, profiles, and Insights use the API/database.</li>
+          <li>The backend targets Java 17. H2 is the default and MySQL support is optional.</li>
+        </ul>
+        <p>For the concise quick-start and endpoint list, see the project <a href="../README.md">README</a>.</p>
+      </section>
+    </main>
+  </div>
+  <footer>
+    <p>BragBoard developer guide · Local development reference · No external assets required</p>
+  </footer>
+</body>
+</html>

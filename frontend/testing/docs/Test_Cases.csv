@@ -1,0 +1,17 @@
+TC_ID,Module,Steps,Expected Result,Actual Result,Status
+TC-001,Authentication,Open app and submit valid work email and password,User reaches recognition wall,Protected wall is shown after authenticated session, PASS
+TC-002,Authentication,Submit invalid password for an existing email,User sees a clear sign-in error,Invalid credentials are surfaced without exposing secrets, PASS
+TC-003,Authentication,Create account with name department email and password,New employee profile is created and session starts,Profile data is persisted for the signed-in user, PASS
+TC-004,Authentication,Use an expired JWT session,Expired session is rejected and protected content is not shown,Expiry helper rejects tokens at or after exp, PASS
+TC-005,Authorization,Open admin view as employee,Admin-only actions remain unavailable,Role guard denies employee access, PASS
+TC-006,Authorization,Open admin view as admin,Admin analytics and moderation actions are available,Admin role is accepted by access guard, PASS
+TC-007,Shout-Outs,Open Give a shout-out and submit fewer than 10 characters,Validation prevents submission,Minimum message length is enforced, PASS
+TC-008,Shout-Outs,Select multiple colleagues and post a valid message,Post appears with every selected recipient,Recipient relation records are created for each tag, PASS
+TC-009,Shout-Outs,Filter wall by department,Only matching sender or recipient department posts remain,Department filter updates the visible feed, PASS
+TC-010,Shout-Outs,Search for a teammate name,Matching posts are displayed,Search matches sender recipient and message text, PASS
+TC-011,Reactions,Click Like on a post,Like count increments immediately,Reaction is stored and reloaded from the Spring Boot API, PASS
+TC-012,Reactions,Click Clap and Star on a post,Each reaction counter updates independently,Reaction types are counted separately, PASS
+TC-013,Comments,Open comments and submit a comment,Comment appears with author and relative time,Comment is persisted beneath the post, PASS
+TC-014,Comments,Reply to an existing comment,Reply is indented beneath its parent,Parent comment relationship is preserved, PASS
+TC-015,Moderation,Admin deletes a flagged shout-out,Post and related content disappear from feed,Delete permission is limited to owners or admins, PASS
+TC-016,Responsive,Open wall at mobile width,Content remains readable and usable,Layout stacks into a single-column view, PASS

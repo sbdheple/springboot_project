@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="BragBoard practical software testing guide for JUnit, JaCoCo, Selenium, Playwright, and manual testing.">
+  <title>BragBoard | Software Testing Practical Guide</title>
+  <style>
+    :root { color-scheme: light; --ink:#172a35; --muted:#526570; --paper:#f4f7f5; --card:#fff; --line:#dce7e1; --brand:#146b5c; --soft:#e8f4ef; --code:#102a2a; font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    * { box-sizing:border-box; } html { scroll-behavior:smooth; } body { margin:0; color:var(--ink); background:var(--paper); line-height:1.68; }
+    a { color:#0c6154; } a:hover { color:var(--brand); }
+    .hero { padding:3rem max(1.25rem,calc((100% - 1180px)/2)); background:linear-gradient(125deg,#123f3b,#176b5b 68%,#26836d); color:#fff; }
+    .hero-inner { max-width:1180px; margin:auto; } .eyebrow { color:#bce7d4; font-weight:800; letter-spacing:.14em; text-transform:uppercase; font-size:.78rem; }
+    h1 { font-size:clamp(2rem,4vw,3.35rem); letter-spacing:-.04em; line-height:1.1; margin:.4rem 0; } .hero p:last-child { color:#e4f4ed; max-width:850px; }
+    .layout { display:grid; grid-template-columns:260px minmax(0,1fr); gap:1.5rem; max-width:1180px; margin:1.5rem auto 3rem; padding:0 1rem; align-items:start; }
+    nav { position:sticky; top:1rem; max-height:calc(100vh - 2rem); overflow:auto; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:1rem; }
+    nav strong { display:block; margin-bottom:.5rem; } nav ul { margin:0; padding:0; list-style:none; } nav li.level-3 { padding-left:.75rem; } nav a { display:block; padding:.22rem .35rem; border-radius:5px; font-size:.86rem; text-decoration:none; } nav a:hover { background:var(--soft); }
+    main { min-width:0; padding:clamp(1.2rem,3vw,2.2rem); border:1px solid var(--line); border-radius:16px; background:var(--card); box-shadow:0 6px 24px #172a350a; }
+    main h1 { font-size:2rem; } main h2 { margin:2.2rem 0 .7rem; padding-top:.35rem; border-top:1px solid var(--line); font-size:1.55rem; line-height:1.3; scroll-margin-top:1rem; } main h2:first-of-type { border-top:0; margin-top:.5rem; } main h3 { margin:1.35rem 0 .45rem; font-size:1.12rem; scroll-margin-top:1rem; }
+    p { margin:.55rem 0; } ul,ol { padding-left:1.4rem; } li+li { margin-top:.28rem; }
+    code,pre { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; } code { background:#eef3f1; padding:.1rem .28rem; border-radius:4px; font-size:.9em; overflow-wrap:anywhere; } pre { overflow:auto; padding:1rem; border-radius:10px; background:var(--code); color:#e8f7ef; line-height:1.55; } pre code { padding:0; background:none; color:inherit; }
+    table { width:100%; display:block; overflow-x:auto; border-collapse:collapse; margin:1rem 0; } th,td { min-width:115px; padding:.6rem; border:1px solid var(--line); text-align:left; vertical-align:top; } th { background:#f1f7f4; } blockquote { margin:1rem 0; padding:.3rem 1rem; border-left:4px solid var(--brand); background:var(--soft); }
+    footer { text-align:center; color:var(--muted); font-size:.88rem; padding:0 1rem 2rem; }
+    @media(max-width:850px) { .layout { grid-template-columns:1fr; } nav { position:static; max-height:none; } nav ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.1rem .5rem; } nav li.level-3 { padding-left:0; } }
+    @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+  </style>
+</head>
+<body>
+  <header class="hero"><div class="hero-inner"><p class="eyebrow">BragBoard · Practical exam resource</p><h1>Software Testing Guide</h1><p>Authentication / Registration &amp; Login · Recognition Wall / Shout-outs</p></div></header>
+  <div class="layout"><nav aria-label="Guide contents"><strong>On this page</strong><ul><li class="level-2"><a href="#1-overview-and-test-pyramid">1. Overview and test pyramid</a></li>
+<li class="level-3"><a href="#folder-map">Folder map</a></li>
+<li class="level-2"><a href="#confirmed-modules">Confirmed modules</a></li>
+<li class="level-2"><a href="#2-prerequisites">2. Prerequisites</a></li>
+<li class="level-2"><a href="#3-run-the-application-and-tests">3. Run the application and tests</a></li>
+<li class="level-3"><a href="#start-backend-and-frontend">Start backend and frontend</a></li>
+<li class="level-3"><a href="#run-all-junit-tests">Run all JUnit tests</a></li>
+<li class="level-3"><a href="#run-one-junit-class-or-method">Run one JUnit class or method</a></li>
+<li class="level-3"><a href="#generate-and-open-jacoco">Generate and open JaCoCo</a></li>
+<li class="level-3"><a href="#run-selenium">Run Selenium</a></li>
+<li class="level-3"><a href="#run-playwright">Run Playwright</a></li>
+<li class="level-3"><a href="#one-command-junit-coverage-run">One-command JUnit/coverage run</a></li>
+<li class="level-2"><a href="#4-add-a-new-test">4. Add a new test</a></li>
+<li class="level-3"><a href="#add-a-direct-business-logic-test-no-mocks">Add a direct business-logic test (no mocks)</a></li>
+<li class="level-3"><a href="#check-an-endpoint-without-mocks">Check an endpoint without mocks</a></li>
+<li class="level-3"><a href="#add-a-selenium-test-and-page-object">Add a Selenium test and Page Object</a></li>
+<li class="level-3"><a href="#add-a-playwright-test-and-page-object">Add a Playwright test and Page Object</a></li>
+<li class="level-3"><a href="#add-a-manual-test-case">Add a manual test case</a></li>
+<li class="level-2"><a href="#5-workflow-when-code-changes">5. Workflow when code changes</a></li>
+<li class="level-2"><a href="#6-troubleshooting">6. Troubleshooting</a></li>
+<li class="level-3"><a href="#port-already-in-use">Port already in use</a></li>
+<li class="level-3"><a href="#h2-database-lock">H2 database lock</a></li>
+<li class="level-3"><a href="#stale-test-data-reset-local-h2">Stale test data / reset local H2</a></li>
+<li class="level-3"><a href="#playwright-browsers-not-installed">Playwright browsers not installed</a></li>
+<li class="level-3"><a href="#selenium-driver-browser-mismatch">Selenium driver/browser mismatch</a></li>
+<li class="level-3"><a href="#tests-pass-locally-but-fail-with-stale-data">Tests pass locally but fail with stale data</a></li>
+<li class="level-3"><a href="#flaky-ui-tests">Flaky UI tests</a></li>
+<li class="level-2"><a href="#7-exam-day-checklist">7. Exam-day checklist</a></li>
+<li class="level-3"><a href="#before-the-exam">Before the exam</a></li>
+<li class="level-3"><a href="#bring">Bring</a></li>
+<li class="level-3"><a href="#10-minute-pre-exam-dry-run">10-minute pre-exam dry run</a></li>
+<li class="level-2"><a href="#8-viva-questions-and-short-answers">8. Viva questions and short answers</a></li>
+<li class="level-2"><a href="#current-testing-baseline">Current testing baseline</a></li></ul></nav><main><h1 id="bragboard-software-testing-practical-guide">BragBoard Software Testing Practical Guide</h1>
+<p>This guide covers the two confirmed exam modules: <strong>Authentication / Registration &amp; Login</strong> and <strong>Recognition Wall / Shout-outs</strong>. The app already has a working React frontend and Spring Boot backend. This testing layer does not add product features or alter application behavior.</p>
+<h2 id="1-overview-and-test-pyramid">1. Overview and test pyramid</h2>
+<p>The test pyramid used here moves from fast, focused checks to broader checks:</p>
+<ol>
+<li><strong>Unit tests (JUnit 5):</strong> call pure shout-out policy methods and Bean Validation constraints directly, without mocks, a database, browser, or network.</li>
+<li><strong>API/controller checks:</strong> use the running backend and Swagger UI for end-to-end HTTP checks; JUnit does not mock controllers or service dependencies.</li>
+<li><strong>UI automation (Selenium and Playwright):</strong> exercise the real browser interface and running API for registration/login and shout-out creation.</li>
+<li><strong>Manual testing:</strong> follow the test cases in <code>docs/testing/manual-test-cases.csv</code>; record the actual result, pass/fail, and screenshot yourself.</li>
+</ol>
+<p>The lower levels are quicker and easier to debug. Browser tests give confidence that the frontend, API, and database work together, but are slower and need the app running.</p>
+<h3 id="folder-map">Folder map</h3>
+<pre><code class="language-text">backend/src/test/java/com/bragboard/
+├── service/
+│   └── ShoutoutPolicyTest.java
+└── validation/
+    └── RequestValidationTest.java
+
+automation/
+├── selenium/
+│   ├── pom.xml
+│   └── src/test/java/com/bragboard/automation/
+│       ├── BragBoardUiTest.java
+│       └── pages/
+│           ├── AuthPage.java
+│           └── WallPage.java
+├── playwright/
+│   ├── package.json
+│   ├── playwright.config.ts
+│   ├── pages/
+│   │   ├── auth.page.ts
+│   │   └── recognition-wall.page.ts
+│   └── tests/auth-and-shoutouts.spec.ts
+└── screenshots/
+    ├── selenium/
+    └── playwright/
+
+docs/
+├── TESTING_GUIDE.html
+├── TESTING_GUIDE.md
+└── testing/
+    ├── manual-test-cases.csv
+    ├── bug-report-template.csv
+    ├── bug-report-template.md
+    └── traceability.md
+</code></pre>
+<p>The repository also retains the original frontend suite in <code>frontend/tests/</code>. The focused exam JUnit tests call real validation and policy code directly. Selenium and Playwright are separate projects under <code>automation/</code>.</p>
+<h2 id="confirmed-modules">Confirmed modules</h2>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Main code</th>
+<th>UI</th>
+<th>API</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Authentication / Registration &amp; Login</td>
+<td><code>AuthController</code>, <code>AuthService</code>, <code>AuthSession</code>, <code>Profile</code>, <code>SignUpRequest</code>, <code>LoginRequest</code>, <code>AuthResponse</code>, <code>AuthSessionRepository</code>, <code>ProfileRepository</code></td>
+<td>Auth screen in <code>frontend/src/App.tsx</code>: sign-in/sign-up forms, name, department, email, password, inline error, sign out</td>
+<td><code>POST /api/auth/register</code>, <code>POST /api/auth/login</code>, <code>POST /api/auth/logout</code>, <code>GET /api/auth/me</code></td>
+</tr>
+<tr>
+<td>Recognition Wall / Shout-outs</td>
+<td><code>WorkspaceController</code>, <code>ShoutoutController</code>, <code>WorkspaceService</code>, <code>ShoutoutService</code>, <code>ShoutoutPolicy</code>, <code>Shoutout</code>, <code>ShoutoutRequest</code>, <code>ShoutoutResponse</code>, <code>WorkspaceResponse</code>, <code>ShoutoutRepository</code></td>
+<td>Feed, search, department filter, composer, recipient tags in <code>frontend/src/App.tsx</code></td>
+<td><code>GET /api/workspace</code>, <code>GET /api/shoutouts</code>, <code>GET /api/shoutouts/{id}</code>, <code>POST /api/shoutouts</code>, <code>PUT /api/shoutouts/{id}</code>, <code>DELETE /api/shoutouts/{id}</code></td>
+</tr>
+</tbody></table>
+<p>Shout-out comment and reaction routes share <code>ShoutoutController</code>, but are outside the selected test scope.</p>
+<h2 id="2-prerequisites">2. Prerequisites</h2>
+<ul>
+<li>JDK 17 or newer. <code>backend/pom.xml</code> compiles the backend for Java 17.</li>
+<li>Node.js 18 or newer and npm.</li>
+<li>Google Chrome or Chromium for Selenium and Playwright browser tests.</li>
+<li>Internet access is needed on first install to retrieve Maven/npm packages and the Selenium driver. No paid service, Docker, API key, or external database is used.</li>
+</ul>
+<p>Check the installed tools:</p>
+<pre><code class="language-text">java -version
+node -v
+npm -v
+</code></pre>
+<p>To confirm Java uses a 17+ version, look for <code>17</code>, <code>21</code>, or another later major version in the output.</p>
+<h2 id="3-run-the-application-and-tests">3. Run the application and tests</h2>
+<h3 id="start-backend-and-frontend">Start backend and frontend</h3>
+<p>Run each app in its own terminal. Start the backend first.</p>
+<p><strong>macOS/Linux</strong></p>
+<pre><code class="language-sh">cd backend
+./mvnw spring-boot:run
+</code></pre>
+<p>In another terminal:</p>
+<pre><code class="language-sh">cd frontend
+npm install
+npm run dev
+</code></pre>
+<p><strong>Windows Command Prompt</strong></p>
+<pre><code class="language-bat">cd backend
+mvnw.cmd spring-boot:run
+</code></pre>
+<p>In another terminal:</p>
+<pre><code class="language-bat">cd frontend
+npm install
+npm run dev
+</code></pre>
+<p>Open the Vite URL printed in the terminal, usually <code>http://localhost:5173</code>. The API listens at <code>http://localhost:8080</code>. Seeded demo account: <code>maya.chen@bragboard.co</code> / <code>BragBoard123!</code>.</p>
+<h3 id="run-all-junit-tests">Run all JUnit tests</h3>
+<p><strong>macOS/Linux</strong></p>
+<pre><code class="language-sh">cd backend
+./mvnw clean test
+</code></pre>
+<p><strong>Windows</strong></p>
+<pre><code class="language-bat">cd backend
+mvnw.cmd clean test
+</code></pre>
+<p><code>clean</code> removes previous compiled test results, so the report describes a fresh run.</p>
+<h3 id="run-one-junit-class-or-method">Run one JUnit class or method</h3>
+<pre><code class="language-sh">cd backend
+./mvnw -Dtest=RequestValidationTest test
+./mvnw test -Dtest=ShoutoutPolicyTest#validateMessage_minimumLengthMessage_returnsTrimmedMessage
+</code></pre>
+<p>Windows:</p>
+<pre><code class="language-bat">cd backend
+mvnw.cmd -Dtest=RequestValidationTest test
+mvnw.cmd test -Dtest=ShoutoutPolicyTest#validateMessage_minimumLengthMessage_returnsTrimmedMessage
+</code></pre>
+<p>Use the test class name without package and the exact Java method name after <code>#</code>.</p>
+<h3 id="generate-and-open-jacoco">Generate and open JaCoCo</h3>
+<p><code>./mvnw clean test</code> runs JaCoCo&#39;s prepare-agent and report goals. Open:</p>
+<pre><code class="language-text">backend/target/site/jacoco/index.html
+</code></pre>
+<p>From <code>backend/</code>:</p>
+<pre><code class="language-sh"># macOS
+open target/site/jacoco/index.html
+
+# Linux desktop
+xdg-open target/site/jacoco/index.html
+</code></pre>
+<p>Windows:</p>
+<pre><code class="language-bat">start target\site\jacoco\index.html
+</code></pre>
+<p>The report currently excludes only the application entry point, configuration, DTOs, and JPA entities. Business services and controllers remain measured.</p>
+<p>The latest no-mock JUnit run reports <strong>5.32% line coverage</strong> (15/282), <strong>20.51% branch coverage</strong> (16/78), <strong>4.91% instruction coverage</strong> (78/1590), and <strong>3.19% method coverage</strong> (3/94). <code>ShoutoutPolicy</code> is <strong>100% line and branch covered</strong> (15/15 lines, 16/16 branch outcomes). <code>AuthService</code>, <code>AuthController</code>, <code>ShoutoutService</code>, and <code>ShoutoutController</code> are at 0% in this isolated unit run because the tests intentionally do not construct persistence-backed services or mock their dependencies. Request DTOs are excluded from JaCoCo, so direct Bean Validation tests do not count toward the report. The low overall percentage reflects the deliberately narrow pure-logic test scope, not a claim that the rest of the application was tested by JUnit.</p>
+<h3 id="run-selenium">Run Selenium</h3>
+<p>The backend and frontend must already be running. Selenium starts Chrome and uses WebDriverManager to resolve a compatible driver.</p>
+<p><strong>macOS/Linux</strong></p>
+<pre><code class="language-sh">cd automation/selenium
+../../backend/mvnw test
+</code></pre>
+<p><strong>Windows Command Prompt</strong></p>
+<pre><code class="language-bat">cd automation\selenium
+..\..\backend\mvnw.cmd test
+</code></pre>
+<p>To show the browser instead of using headless mode:</p>
+<pre><code class="language-sh">../../backend/mvnw test -Dselenium.headless=false
+</code></pre>
+<p>Screenshots are saved to <code>automation/screenshots/selenium/</code> after each test, including failed tests. The default frontend URL is <code>http://localhost:5173</code>; override it with <code>BRAGBOARD_FRONTEND_URL</code> if needed.</p>
+<p>If Chrome is not installed system-wide but you have installed Chromium with Playwright, point Selenium at that browser binary:</p>
+<pre><code class="language-sh">../../backend/mvnw test -Dselenium.browser.binary=/absolute/path/to/chrome
+</code></pre>
+<p>WebDriverManager still resolves the matching driver; the path is only for the browser executable.</p>
+<h3 id="run-playwright">Run Playwright</h3>
+<p>Install dependencies and the Chromium browser once:</p>
+<pre><code class="language-sh">cd automation/playwright
+npm install
+npx playwright install chromium
+</code></pre>
+<p>Run the suite headless (the default):</p>
+<pre><code class="language-sh">npx playwright test
+</code></pre>
+<p>Run headed, one test, or interactive debug UI:</p>
+<pre><code class="language-sh">npx playwright test --headed
+npx playwright test --grep &quot;registration_validDetails&quot;
+npx playwright test --ui
+</code></pre>
+<p>View the HTML report after a run:</p>
+<pre><code class="language-sh">npx playwright show-report
+</code></pre>
+<p>Screenshots are captured after every test under <code>automation/screenshots/playwright/</code>. The HTML report is in <code>automation/playwright/playwright-report/</code>. Set <code>BRAGBOARD_FRONTEND_URL</code> to use a different frontend origin. For login-requiring checks, optional <code>BRAGBOARD_TEST_EMAIL</code> and <code>BRAGBOARD_TEST_PASSWORD</code> environment variables override the seeded demo account.</p>
+<h3 id="one-command-junit-coverage-run">One-command JUnit/coverage run</h3>
+<p>From the repository root:</p>
+<pre><code class="language-sh"># macOS/Linux
+./test-all.sh
+
+# Windows Command Prompt
+test-all.bat
+</code></pre>
+<p>The script runs the backend JUnit suite with JaCoCo and prints the report location. It does not start the app or run browser suites.</p>
+<h2 id="4-add-a-new-test">4. Add a new test</h2>
+<h3 id="add-a-direct-business-logic-test-no-mocks">Add a direct business-logic test (no mocks)</h3>
+<p>Put a test beside the relevant pure logic tests under <code>backend/src/test/java/com/bragboard/</code>. Call the real pure method using simple values; do not use Mockito, mocks, or repository-backed methods.</p>
+<pre><code class="language-java">class ExamplePolicyTest {
+    private final ExamplePolicy policy = new ExamplePolicy();
+
+    @Test
+    // Verifies valid input is normalized and accepted.
+    void methodName_validInput_returnsExpectedResult() {
+        assertEquals(&quot;normalized&quot;, policy.methodName(&quot;  normalized  &quot;));
+    }
+
+    @Test
+    // Verifies invalid input produces the expected status.
+    void methodName_invalidInput_throwsBadRequest() {
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class, () -&gt; policy.methodName(&quot;invalid&quot;));
+        assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+    }
+}
+</code></pre>
+<p>For DTO input constraints, build a real Jakarta <code>Validator</code> with <code>Validation.buildDefaultValidatorFactory()</code> and assert the resulting violations. Use positive, negative, and boundary values. The selected authentication service delegates to persistence/password/session collaborators, so these unit tests cover its pure request validation—not database-backed authentication behavior.</p>
+<h3 id="check-an-endpoint-without-mocks">Check an endpoint without mocks</h3>
+<p>Start the backend and use Swagger UI (<code>http://localhost:8080/swagger-ui.html</code>) or curl to check a real endpoint. Obtain a bearer token from login before protected operations. Submit valid and invalid signup/shout-out requests and inspect the real HTTP status and JSON field errors. The isolated JUnit unit suite does not use MockMvc or test doubles.</p>
+<h3 id="add-a-selenium-test-and-page-object">Add a Selenium test and Page Object</h3>
+<p>Keep selectors and interactions in page objects under <code>automation/selenium/src/test/java/com/bragboard/automation/pages/</code>; keep scenario assertions in <code>BragBoardUiTest</code>.</p>
+<pre><code class="language-java">public class ExamplePage {
+    private final WebDriver driver;
+    private final WebDriverWait wait;
+
+    public ExamplePage(WebDriver driver) {
+        this.driver = driver;
+        this.wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+    }
+
+    public void submit(String value) {
+        wait.until(ExpectedConditions.visibilityOfElementLocated(
+                By.cssSelector(&quot;[data-testid=&#39;example-input&#39;]&quot;))).sendKeys(value);
+        driver.findElement(By.cssSelector(&quot;[data-testid=&#39;example-submit&#39;]&quot;)).click();
+    }
+}
+</code></pre>
+<pre><code class="language-java">@Test
+void example_validInput_showsConfirmation() {
+    ExamplePage example = new ExamplePage(driver);
+    example.submit(&quot;value&quot;);
+    assertTrue(new WebDriverWait(driver, Duration.ofSeconds(10))
+            .until(ExpectedConditions.visibilityOfElementLocated(
+                    By.cssSelector(&quot;[data-testid=&#39;example-result&#39;]&quot;))).isDisplayed());
+}
+</code></pre>
+<p>Use explicit waits, stable <code>data-testid</code> selectors, and unique test data. Never use <code>Thread.sleep</code>. The suite&#39;s <code>@AfterEach</code> saves a screenshot and closes its browser.</p>
+<h3 id="add-a-playwright-test-and-page-object">Add a Playwright test and Page Object</h3>
+<p>Create a focused page object under <code>automation/playwright/pages/</code>, then test the user-visible result from <code>automation/playwright/tests/</code>.</p>
+<pre><code class="language-ts">export class ExamplePage {
+  constructor(private readonly page: Page) {}
+
+  async submit(value: string) {
+    await this.page.getByTestId(&#39;example-input&#39;).fill(value);
+    await this.page.getByTestId(&#39;example-submit&#39;).click();
+  }
+}
+</code></pre>
+<pre><code class="language-ts">test(&#39;example_validInput_showsConfirmation&#39;, async ({ page }) =&gt; {
+  const example = new ExamplePage(page);
+  await page.goto(&#39;/&#39;);
+  await example.submit(&#39;value&#39;);
+  await expect(page.getByTestId(&#39;example-result&#39;)).toBeVisible();
+});
+</code></pre>
+<p>Let Playwright&#39;s auto-waiting and <code>expect</code> handle synchronization; avoid fixed timeouts. Screenshots are enabled globally in <code>playwright.config.ts</code>.</p>
+<h3 id="add-a-manual-test-case">Add a manual test case</h3>
+<p>Append a row to <code>docs/testing/manual-test-cases.csv</code> using the existing columns. Assign the next unused ID in that module sequence (for example, after <code>TC-AUTH-008</code>, use <code>TC-AUTH-009</code>; after <code>TC-SHOUT-008</code>, use <code>TC-SHOUT-009</code>). Choose Positive or Negative, provide reproducible steps and test data, and leave <strong>Actual Result</strong> and <strong>Status</strong> blank until you execute it. Add the matching test IDs to <code>docs/testing/traceability.md</code>.</p>
+<h2 id="5-workflow-when-code-changes">5. Workflow when code changes</h2>
+<ul>
+<li><strong>New pure service/policy method:</strong> add direct positive, negative, and boundary tests without mocks.</li>
+<li><strong>New endpoint:</strong> check success and validation/error status against the running backend. Open <code>/swagger-ui.html</code> and verify the endpoint&#39;s method, path, request shape, and response.</li>
+<li><strong>New UI element:</strong> add a stable <code>data-testid</code> in the component and update/use the appropriate Page Object.</li>
+<li><strong>Changed behavior:</strong> update affected manual, unit, and browser tests; run the full backend suite, then relevant browser suites; verify coverage did not unexpectedly drop.</li>
+<li><strong>When scenarios change:</strong> update manual test cases, screenshots/evidence as applicable, and finish by updating <code>docs/testing/traceability.md</code>.</li>
+<li><strong>Before reporting a bug:</strong> rerun the steps, capture exact expected/actual behavior and environment, and separate app defects from test setup or stale data.</li>
+</ul>
+<h2 id="6-troubleshooting">6. Troubleshooting</h2>
+<h3 id="port-already-in-use">Port already in use</h3>
+<p>The backend uses port 8080 and Vite typically uses 5173. Stop the process already bound to the port or configure another port, then keep Vite&#39;s API URL and backend CORS origin aligned. Check application startup logs for a <code>BindException</code>.</p>
+<h3 id="h2-database-lock">H2 database lock</h3>
+<p>Only one backend process should use the same H2 file at once. Stop the previous backend instance normally before restarting. Do not remove database files while the app is running.</p>
+<h3 id="stale-test-data-reset-local-h2">Stale test data / reset local H2</h3>
+<p>The local H2 file is <code>backend/data/appdb.mv.db</code>; the demo seed runs when that database has no profiles. To reset <strong>local demo data only</strong>, stop the backend first, then remove the H2 data file:</p>
+<pre><code class="language-sh"># macOS/Linux, from the repository root (destructive to local app data)
+rm -f backend/data/appdb.mv.db
+</code></pre>
+<pre><code class="language-bat">:: Windows Command Prompt, from the repository root (destructive to local app data)
+del backend\data\appdb.mv.db
+</code></pre>
+<p>Restart the backend to reseed. This discards local account/content changes; do not run against data you need to keep. If H2 still reports a lock, ensure no Java process is using the file before attempting a reset.</p>
+<h3 id="playwright-browsers-not-installed">Playwright browsers not installed</h3>
+<p>From <code>automation/playwright/</code>, run <code>npx playwright install chromium</code>. If Linux reports missing system libraries, follow the browser installation instructions printed by Playwright and install the OS packages available for that machine.</p>
+<h3 id="selenium-driver-browser-mismatch">Selenium driver/browser mismatch</h3>
+<p>WebDriverManager downloads a driver compatible with the detected Chrome version. Confirm Chrome is installed and reachable, then rerun the Selenium command. If the machine is offline, driver resolution cannot download anything; prepare the dependencies/driver while online. Do not add a manually managed driver binary to the repository.</p>
+<h3 id="tests-pass-locally-but-fail-with-stale-data">Tests pass locally but fail with stale data</h3>
+<p>UI tests use unique generated email addresses and shout-out content. The login and shout-out scenarios rely on the seeded Maya account and teammate profiles. If those demo rows were altered, stop the backend and reset only the disposable local H2 file as described above.</p>
+<h3 id="flaky-ui-tests">Flaky UI tests</h3>
+<p>Check that both app processes are healthy, use explicit waits for visible/enabled state, use stable <code>data-testid</code> locators, and avoid fixed sleeps. Inspect the saved screenshot and Playwright HTML report/trace. Keep tests independent and use unique data instead of asserting an exact feed position or mutable count.</p>
+<h2 id="7-exam-day-checklist">7. Exam-day checklist</h2>
+<h3 id="before-the-exam">Before the exam</h3>
+<ul>
+<li>Confirm Java 17+, Node/npm, Chrome/Chromium, Maven/npm dependencies, and Playwright browser installation.</li>
+<li>Start the backend and frontend; sign in using the seeded demo account.</li>
+<li>Run <code>./mvnw clean test</code> and verify all JUnit tests pass.</li>
+<li>Open the JaCoCo HTML report and understand the current percentage and uncovered behavior.</li>
+<li>Run Selenium and Playwright UI suites; verify screenshots and the Playwright HTML report are present.</li>
+<li>Complete the manual cases yourself and fill in actual result/status. Attach only evidence captured from actual execution.</li>
+<li>Review <code>docs/testing/traceability.md</code> and the blank bug report template.</li>
+</ul>
+<h3 id="bring">Bring</h3>
+<ul>
+<li>Source code and this testing guide.</li>
+<li>Completed manual test cases and traceability map.</li>
+<li>JUnit test sources and Surefire results (<code>backend/target/surefire-reports/</code>).</li>
+<li>JaCoCo HTML report (<code>backend/target/site/jacoco/index.html</code>).</li>
+<li>Selenium and Playwright scripts, browser reports, and execution screenshots.</li>
+<li>Bug reports only for reproducible, genuinely observed defects.</li>
+</ul>
+<h3 id="10-minute-pre-exam-dry-run">10-minute pre-exam dry run</h3>
+<ol>
+<li><strong>Minute 0–1:</strong> run <code>java -version</code>, <code>node -v</code>; confirm Chrome/Chromium is available.</li>
+<li><strong>Minute 1–3:</strong> start backend and frontend; wait for both ready messages.</li>
+<li><strong>Minute 3–4:</strong> sign in with the seeded account and verify the recognition wall loads.</li>
+<li><strong>Minute 4–5:</strong> run <code>cd backend &amp;&amp; ./mvnw clean test</code>; confirm the test count and all-pass result.</li>
+<li><strong>Minute 5–6:</strong> open the JaCoCo index and locate overall line/branch coverage.</li>
+<li><strong>Minute 6–8:</strong> run Selenium and Playwright suites; check screenshots are created.</li>
+<li><strong>Minute 8–9:</strong> open the Playwright HTML report and confirm no stale failures.</li>
+<li><strong>Minute 9–10:</strong> open manual test cases and traceability; ensure your actual results/evidence are ready.</li>
+</ol>
+<h2 id="8-viva-questions-and-short-answers">8. Viva questions and short answers</h2>
+<ol>
+<li><strong>What does <code>RequestValidationTest</code> verify?</strong> It uses the real Bean Validation provider to check valid and invalid signup/login fields and shout-out request constraints.</li>
+<li><strong>What does <code>ShoutoutPolicyTest</code> verify?</strong> It calls the production policy directly to check message boundaries, normalization, recipient rules, and status exceptions.</li>
+<li><strong>Why are there no authentication service unit tests?</strong> <code>AuthService</code> depends on persistence, password hashing, and session records; this suite avoids test doubles and tests pure request constraints directly.</li>
+<li><strong>How can I check an HTTP endpoint without mocks?</strong> Start the real app and use Swagger UI or curl; sign in first to get a real bearer token for protected endpoints.</li>
+<li><strong>Why use simple JUnit assertions?</strong> They check actual return values, constraint violations, and expected status exceptions with little setup and no mocked behavior.</li>
+<li><strong>What does a pure unit test avoid?</strong> It uses no browser, network, Spring application context, database, or fake repository.</li>
+<li><strong>What is a Page Object Model?</strong> It keeps page locators and user interactions in a reusable page class; the scenario test focuses on the expected outcome.</li>
+<li><strong>How do Selenium and Playwright differ here?</strong> Both automate the real UI. Selenium uses WebDriver and explicit waits; Playwright has browser-context isolation, auto-waiting, and a built-in HTML reporter.</li>
+<li><strong>What does the current JaCoCo line percentage mean?</strong> Use the latest <code>backend/target/site/jacoco/index.html</code> report: line coverage is executed measured lines divided by all measured lines. It is not a pass rate.</li>
+<li><strong>What does current branch coverage mean?</strong> Use the latest JaCoCo report: branch coverage is executed conditional outcomes divided by measured branch outcomes; this suite directly exercises the shout-out policy alternatives.</li>
+<li><strong>Why is overall coverage low when the two selected modules were tested?</strong> JaCoCo includes the other non-excluded production services/controllers, including Insights, profile, comments, and reactions. They are outside this exam scope and therefore contribute uncovered code.</li>
+<li><strong>Does 100% coverage mean bug-free?</strong> No. It only means measured code executed. Weak assertions, missing requirements, untested data combinations, security gaps, and integration problems can still exist.</li>
+<li><strong>What is positive versus negative testing?</strong> Positive tests provide valid input and expect success; negative tests provide invalid, duplicate, unauthorized, or missing data and expect a controlled rejection.</li>
+<li><strong>Verification versus validation?</strong> Verification checks implementation artifacts against specifications (“building it right”); validation checks that the running app meets user needs (“building the right thing”).</li>
+<li><strong>Which test design techniques appear in the manual cases?</strong> Equivalence partitioning groups valid/invalid values (valid email vs malformed email); boundary value analysis checks password length 6 and shout-out length 10/1000; negative cases cover duplicate and unauthorized classes. Manual results must be recorded only after the actual run.</li>
+</ol>
+<h2 id="current-testing-baseline">Current testing baseline</h2>
+<p>At the time this guide was prepared, <code>cd backend &amp;&amp; ./mvnw clean test</code> ran <strong>15 JUnit tests: 15 passed, 0 failed, 0 skipped</strong> using direct JUnit assertions and no Mockito. JaCoCo reported <strong>5.32% line</strong>, <strong>20.51% branch</strong>, <strong>4.91% instruction</strong>, and <strong>3.19% method</strong> coverage. Re-run the command after any code/test change; these figures reflect the deliberately pure unit test scope and will change when the test scope changes.</p>
+<p>The browser suites contain three scenarios apiece: successful signup, invalid-password login, and shout-out creation after login. Their screenshots/reports are generated by running the suites; they are not a substitute for filling manual test results.</p>
+
+</main></div>
+  <footer>BragBoard software testing guide · Generated from <a href="TESTING_GUIDE.md">the Markdown source</a></footer>
+</body>
+</html>
